@@ -1,7 +1,11 @@
 import os
 import torch 
 
-from gfpgan import GFPGANer
+try:
+    from gfpgan import GFPGANer
+except ImportError:
+    GFPGANer = None
+    print("Warning: GFPGAN not available, face enhancement disabled")
 
 from tqdm import tqdm
 
@@ -24,12 +28,18 @@ class GeneratorWithLen(object):
         return self.gen
 
 def enhancer_list(images, method='gfpgan', bg_upsampler='realesrgan'):
+    if GFPGANer is None:
+        return images
     gen = enhancer_generator_no_len(images, method=method, bg_upsampler=bg_upsampler)
     return list(gen)
 
 def enhancer_generator_with_len(images, method='gfpgan', bg_upsampler='realesrgan'):
     """ Provide a generator with a __len__ method so that it can passed to functions that
     call len()"""
+    if GFPGANer is None:
+        if isinstance(images, list):
+            return GeneratorWithLen(iter(images), len(images))
+        return images
 
     if os.path.isfile(images): # handle video to images
         # TODO: Create a generator version of load_video_to_cv2

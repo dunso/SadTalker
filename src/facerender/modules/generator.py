@@ -135,7 +135,7 @@ class SPADEDecoder(nn.Module):
         self.up_0 = SPADEResnetBlock(2 * ic, ic, norm_G, label_nc)
         self.up_1 = SPADEResnetBlock(ic, oc, norm_G, label_nc)
         self.conv_img = nn.Conv2d(oc, 3, 3, padding=1)
-        self.up = nn.Upsample(scale_factor=2)
+        self.up = nn.Upsample(scale_factor=2, mode='bilinear')
         
     def forward(self, feature):
         seg = feature

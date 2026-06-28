@@ -165,7 +165,7 @@ class UpBlock2d(nn.Module):
         self.norm = BatchNorm2d(out_features, affine=True)
 
     def forward(self, x):
-        out = F.interpolate(x, scale_factor=2)
+        out = F.interpolate(x, scale_factor=2, mode='bilinear')
         out = self.conv(out)
         out = self.norm(out)
         out = F.relu(out)
@@ -185,7 +185,7 @@ class UpBlock3d(nn.Module):
 
     def forward(self, x):
         # out = F.interpolate(x, scale_factor=(1, 2, 2), mode='trilinear')
-        out = F.interpolate(x, scale_factor=(1, 2, 2))
+        out = F.interpolate(x, scale_factor=(1, 2, 2), mode='trilinear')
         out = self.conv(out)
         out = self.norm(out)
         out = F.relu(out)
@@ -432,7 +432,7 @@ class SPADE(nn.Module):
 
     def forward(self, x, segmap):
         normalized = self.param_free_norm(x)
-        segmap = F.interpolate(segmap, size=x.size()[2:], mode='nearest')
+        segmap = F.interpolate(segmap, size=x.size()[2:], mode='bilinear')
         actv = self.mlp_shared(segmap)
         gamma = self.mlp_gamma(actv)
         beta = self.mlp_beta(actv)
